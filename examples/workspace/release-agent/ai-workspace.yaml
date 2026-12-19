@@ -1,0 +1,7 @@
+harness: claude-code   # the agent program whose format these files are in
+# Sessions and update modules never change these (ai-workspace.yaml and .claude-plugin/, hooks/
+# are always frozen). release.sh is run by people too, so it changes only by a person's commit.
+frozen: [scripts/release.sh]
+
+updates:
+  improve: {}

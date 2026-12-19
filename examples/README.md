@@ -61,6 +61,7 @@ Lean automatically; see [Verified](#verified) for native compilation setup.
 | Remember information and improve results from feedback       | [Memory](#memory) |
 | Choose models according to cost and expected success         | [Economics](#economics) |
 | Give an object AI methods and hand them to other agents      | [Methods](#methods) |
+| Keep an agent's skills in a repo that improves from sessions | [Workspaces](#workspaces) |
 | Use Claude Code or Kiro as a thread                          | [Integrations](#integrations) |
 | Verify the agent's work or compile a verified implementation | [Verified](#verified) |
 | Explore a larger learning loop or benchmark                  | [Projects](#projects) |
@@ -194,6 +195,16 @@ Xcode Command Line Tools to provide the system SDK used during compilation. See
 | [Independent set](verified/mis.py) | Combine a solver with a correctness certificate.                                   | `uv run verified/mis.py` |
 | [Lower bound](verified/lower_bound.py) | Compile a binary-search-style function from a Lean contract.                       | `uv run verified/lower_bound.py` |
 | [Payout](verified/payout.py) | Compile a verified function from a contract written in Python.                     | `uv run verified/payout.py` |
+
+## Workspaces
+
+Keep an agent's skills, scripts and always-on instructions in a git repo of
+their own, use it in your projects, and let an agent fix it from your sessions
+through commits you review. See [the workspace guide](../docs/workspace.md).
+
+| Example | What it teaches | Run |
+| --- | --- | --- |
+| [Release agent](workspace/release-agent/) | A small workspace: a Claude Code plugin with one skill, always-on instructions, a frozen script and the built-in `improve` module. | Follow [the guide's walkthrough](../docs/workspace.md#try-it-with-the-example-workspace). |
 
 ## Projects
 

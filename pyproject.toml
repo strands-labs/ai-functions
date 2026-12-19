@@ -74,6 +74,11 @@ codex = [
 
 [project.scripts]
 ai-functions = "ai_functions.cli:main"
+# AI Workspaces (experimental).
+ai-workspace = "ai_functions.experimental.workspace.cli:main"
+
+[project.entry-points."ai_functions.experimental.workspace.harnesses"]
+claude-code = "ai_functions.experimental.workspace.claude_code:HARNESS"
 
 [project.urls]
 Homepage = "https://github.com/strands-labs/ai-functions"
