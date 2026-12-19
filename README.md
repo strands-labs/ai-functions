@@ -474,6 +474,20 @@ def postmortem(incident: str) -> str:
 
 A method can also run on a live thread whose calls share history, have its proposals checked by a gate that runs as its post-condition, or read memory that the optimizer can update. See the [methods documentation](docs/methods.md) for details.
 
+## AI Workspaces
+
+The `ai_functions.experimental.workspace` module keeps an agent's files (skills, scripts, always-on instructions) in a git repo of their own, a *workspace*, that you use in your projects and that improves from your sessions. Each fix is a commit on your own branch that you review before it is made:
+
+```bash
+ai-workspace add ~/release-agent    # use a workspace repo in this project, as a git worktree on your branch
+claude                              # work as usual; each session is recorded on your machine
+ai-workspace update improve         # an agent goes back over your sessions and fixes the workspace's files
+ai-workspace log                    # your branch's commits, and what made each
+ai-workspace undo                   # revert the last one, with a new commit
+```
+
+`update` runs an *update module* on a scratch copy of the workspace, shows the diff, and commits it only if you say yes. `improve` is built in, and a module of your own is an async function over the sessions' traces, which can be an AI Function. Sharing a fix is a `git push` and a code review. See the [workspace documentation](docs/workspace.md) for a walkthrough with `examples/workspace/release-agent`.
+
 ## Security
 
 Code execution is off by default. The `"local"` mode validates generated code with AST checks, restricts imports to the allowlist you pass in, and applies timeouts. But it is not a sandbox: it cannot stop resource exhaustion (an infinite loop, runaway memory allocation) and offers no process-level isolation. For production, run AI Functions inside a container or other isolated environment, which adds the process isolation and resource limits that `"local"` mode cannot provide. For untrusted input, use `"disabled"` mode.

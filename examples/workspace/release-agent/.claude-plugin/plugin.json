@@ -1,0 +1,5 @@
+{
+  "name": "release-agent",
+  "version": "0.1.0",
+  "description": "A small example workspace: how to cut a release"
+}
