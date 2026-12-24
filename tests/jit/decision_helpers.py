@@ -1,12 +1,15 @@
 """Helpers shared by the decision tests.
 
-They hold the fixtures folder, the settings of the fixture recipe, a writer of stand-in executables, a
-finder of free ports, a wait for a job's status, a plan for a first compile, an LLM that gives
-scripted answers, and ``decision_function``, which sets up an AI function at a decision point.
+They hold the fixtures folder, the settings of the fixture recipe, a writer of stand-in executables, the
+first lines of a stand-in in Python, a finder of free ports, a wait for a job's status, a plan for a
+first compile, an LLM that gives scripted answers, and ``decision_function``, which sets up an AI
+function at a decision point.
 """
 
+import json
 import random
 import socket
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -30,6 +33,14 @@ def recipe_settings():
 def executable(path, text):
     path.write_text(text)
     path.chmod(0o755)
+
+
+PYTHON_SHEBANG = f'#!/bin/sh\n"exec" {json.dumps(sys.executable, ensure_ascii=False)} "$0" "$@"'
+"""Lines that start a stand-in program in Python, so that it runs with this Python.
+
+A ``#!`` line can't hold a path with a space, such as that of Hatch's environments on macOS, so the shell
+runs the second line, and Python reads it as strings that do nothing.
+"""
 
 
 def free_ports(count=30, *, probes=5):

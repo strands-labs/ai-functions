@@ -37,7 +37,7 @@ from typing import Any, cast
 
 import pytest
 import yaml
-from decision_helpers import FIXTURES
+from decision_helpers import FIXTURES, PYTHON_SHEBANG
 from strands.models import Model
 from test_decision_loop import FakeTrainer
 from test_gates_runtime import OPTIONS, REBOOT, STEP, support
@@ -188,7 +188,7 @@ class Serving(StandInServing):
         return record
 
 
-AUTOHELIX = """#!{python}
+AUTOHELIX = """{shebang}
 import json, os, shutil, subprocess, sys
 from pathlib import Path
 
@@ -317,7 +317,7 @@ def stand_in_autohelix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Put ``AUTOHELIX`` first on the ``PATH``, and return the file of its plan."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    (bin_dir / "autohelix").write_text(AUTOHELIX.format(python=sys.executable))
+    (bin_dir / "autohelix").write_text(AUTOHELIX.format(shebang=PYTHON_SHEBANG))
     (bin_dir / "autohelix").chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.setenv("E2E_AUTOHELIX_PLAN", str(tmp_path / "plan.json"))

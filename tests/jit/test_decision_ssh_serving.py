@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 import pytest
-from decision_helpers import FIXTURES, executable, free_ports, plan, recipe_settings
+from decision_helpers import FIXTURES, PYTHON_SHEBANG, executable, free_ports, plan, recipe_settings
 
 from ai_functions.experimental.jit.decision.acceptance import AcceptanceResult, ReportNumbers
 from ai_functions.experimental.jit.decision.data import LLM_ROW, write_row
@@ -34,7 +34,7 @@ from ai_functions.experimental.jit.decision.trainers import BackendError
 QUESTION = "a" * 16
 ROUTE = {"route": {"question": "Which team should handle this?", "choices": ["billing", "technical", "sales"]}}
 
-STAND_IN_SSH = f"""#!{sys.executable}
+STAND_IN_SSH = f"""{PYTHON_SHEBANG}
 # A stand-in for ssh, which records how it was called and runs the command here, as if on the host.
 # With -N and -L, it forwards a port of 127.0.0.1 to another, as an SSH tunnel to the host would.
 import os, socket, subprocess, sys, threading
@@ -97,7 +97,7 @@ while True:
     threading.Thread(target=pipe, args=(upstream, client), daemon=True).start()
 """
 
-STAND_IN_DOCKER = f"""#!{sys.executable}
+STAND_IN_DOCKER = f"""{PYTHON_SHEBANG}
 # A stand-in for docker, whose info and image inspect answer as the test sets them, and whose run records
 # the container's settings and runs its command here, as the container, which rm -f stops.
 import json, os, signal, subprocess, sys
@@ -138,7 +138,7 @@ environment = {{**os.environ, **settings["env"], "STAND_IN_GPUS_SEEN": settings.
 os.execvpe(args[i + 1], args[i + 1:], environment)
 """
 
-STAND_IN_HMF = f"""#!{sys.executable}
+STAND_IN_HMF = f"""{PYTHON_SHEBANG}
 # A stand-in for hmf decision-serve, which serves /health and /v1/systemone on the address it is
 # given, answering with the option its adapter's name ends with.
 import http.server, json, os, sys, time
@@ -282,6 +282,7 @@ def node(tmp_path, monkeypatch):
     executable(bin_dir / "pip", STAND_IN_PIP)
     executable(bin_dir / "nvidia-smi", STAND_IN_NVIDIA_SMI)
     (bin_dir / "python3").symlink_to(sys.executable)
+    (bin_dir / "python").symlink_to(sys.executable)
     monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
     (found.hmf / "training" / "scripts").mkdir(parents=True)
     (found.hmf / "training" / "src" / "hmf").mkdir(parents=True)

@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 import yaml
-from decision_helpers import FIXTURES
+from decision_helpers import FIXTURES, PYTHON_SHEBANG
 from strands.decisions import DecisionMetadata, DecisionModel, DecisionResult
 from strands.types.exceptions import StructuredOutputException
 from test_gates_runtime import OPTIONS, REBOOT, STEP, write_folder
@@ -49,7 +49,7 @@ from ai_functions.experimental.jit.optimize.driver import (
 from ai_functions.experimental.jit.records import RunRecord
 from ai_functions.experimental.jit.store import Store
 
-FAKE_AUTOHELIX = """#!{python}
+FAKE_AUTOHELIX = """{shebang}
 import json, os, subprocess, sys
 from pathlib import Path
 
@@ -176,7 +176,7 @@ def fake_autohelix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     folder = tmp_path / "bin"
     folder.mkdir()
     fake = folder / "autohelix"
-    fake.write_text(FAKE_AUTOHELIX.format(python=sys.executable))
+    fake.write_text(FAKE_AUTOHELIX.format(shebang=PYTHON_SHEBANG))
     fake.chmod(0o755)
     monkeypatch.setenv("PATH", f"{folder}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.setenv("FAKE_AUTOHELIX_PLAN", str(tmp_path / "plan.json"))

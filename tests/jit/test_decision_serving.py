@@ -9,7 +9,7 @@ import time
 from datetime import UTC, datetime
 
 import pytest
-from decision_helpers import free_ports, plan
+from decision_helpers import PYTHON_SHEBANG, free_ports, plan
 
 from ai_functions.experimental.jit.decision import serving as serving_module
 from ai_functions.experimental.jit.decision.acceptance import AcceptanceResult, ReportNumbers
@@ -31,7 +31,7 @@ OTHER_QUESTION = "b" * 16
 CHOICES = ["billing", "technical", "sales"]
 ROUTE = {"route": {"question": "Which team should handle this?", "choices": CHOICES}}
 
-STAND_IN_HMF = f"""#!{sys.executable}
+STAND_IN_HMF = f"""{PYTHON_SHEBANG}
 # A stand-in for hmf decision-serve, which records its arguments and serves /health and /v1/systemone
 # on the address it is given, answering every choice question with the option its adapter's name
 # ends with, so that a test can tell which version answered.
