@@ -24,7 +24,7 @@ STAND_IN_SSH = r"""#!/usr/bin/env bash
 # A stand-in for ssh, which records how it was called and runs the command here, as if on the host.
 echo "$*" >> "$STAND_IN_SSH_CALLS"
 if [ -n "${STAND_IN_SSH_FAIL:-}" ]; then echo "ssh: connect to host: Connection refused" >&2; exit 255; fi
-while [ $# -gt 0 ]; do case "$1" in -o|-p|-i) shift 2 ;; -*) shift ;; *) break ;; esac; done
+while [ $# -gt 0 ]; do case "$1" in -o|-p|-i|-l) shift 2 ;; -*) shift ;; *) break ;; esac; done
 shift
 exec bash -c "$*"
 """

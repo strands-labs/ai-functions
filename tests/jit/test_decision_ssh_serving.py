@@ -48,7 +48,7 @@ forward, i = None, 0
 while i < len(args) and args[i].startswith("-"):
     if args[i] == "-L":
         forward = args[i + 1]
-    i += 2 if args[i] in ("-o", "-p", "-i", "-L", "-F") else 1
+    i += 2 if args[i] in ("-o", "-p", "-i", "-l", "-L", "-F") else 1
 if "-G" in args:
     # The host's settings, as a config with a forward of its own would give them.
     print("host " + args[i])
