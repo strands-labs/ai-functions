@@ -1,0 +1,32 @@
+# Where this JIT folder's decision models train and are served: on your machine (the one that runs
+# jit run), in an HMF environment set up there. Every setting is written out at its default, with
+# what it does above it.
+kind: local
+# The folder here to write and run job folders in, relative to this file.
+jobs_dir: state/jobs
+# HMF's training/ folder, which jobs and servers run from.
+hmf_dir: $hmf_dir
+# The HMF environment's folder (a virtual environment or a conda environment), whose bin comes first
+# on the jobs' PATH, or null for the hmf already on PATH.
+env: null
+# More environment variables for the jobs and servers, such as PYTHONPATH or HF_HOME.
+environment: {}
+# A command each job and server runs under, such as nice or taskset, as a list of its words.
+prefix: []
+# The most jobs that run at once, while the others wait in the order they were submitted.
+max_jobs: 1
+# Where base models from the Hub are kept, or null for models next to jobs_dir.
+models_root: null
+serving:
+  # The first and last port of 127.0.0.1 that servers may listen on.
+  ports: [8100, 8199]
+  # How long a version's server keeps running after another version took its place, in seconds, so
+  # that the calls already sent to it get their answers, since a run sends its later calls to the LLM.
+  grace_seconds: 60
+  # Whether servers answer through CUDA graphs, which makes each reply several times faster on a GPU,
+  # and their start slower.
+  cuda_graphs: false
+  # The GPUs servers run on (CUDA_VISIBLE_DEVICES), or null for the first.
+  devices: null
+  # How long a server may take to load its model and answer, in seconds.
+  start_timeout: 900

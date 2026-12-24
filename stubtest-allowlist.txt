@@ -129,3 +129,22 @@ ai_functions.experimental.verified.function.types.Guarantees
 ai_functions.experimental.verified.dsl.translate
 # Definitions are made only by a project's decorators; the constructor is private.
 ai_functions.experimental.verified.dsl.definitions.Definition.__init__
+
+# experimental.jit's decision modules log through module loggers (a data file's cut-off line, a decision
+# server's errors), which are internal implementation detail.
+ai_functions.experimental.jit.decision.data.logger
+ai_functions.experimental.jit.decision.settings.logger
+ai_functions.experimental.jit.decision.hmf_decision_model.logger
+ai_functions.experimental.jit.decision.export.logger
+ai_functions.experimental.jit.decision.jobs.logger
+ai_functions.experimental.jit.decision.ssh_trainer.logger
+# ``DecisionKind = Literal["choice", "noul", "score"]``: the same Literal-alias false positive.
+ai_functions.experimental.jit.decision.questions.DecisionKind
+
+# experimental.jit's JITFunction is a PEP 695 generic, whose __type_params__ stubs can't represent.
+ai_functions.experimental.jit.attach.JITFunction.__type_params__
+# experimental.jit's gates.labels declares Step and Asker, and its optimize.coverage Labelers, with PEP 695 `type`
+# statements, which stubtest takes for aliases of another kind, as it does experimental.verified's Guarantees.
+ai_functions.experimental.jit.gates.labels.Step
+ai_functions.experimental.jit.gates.labels.Asker
+ai_functions.experimental.jit.optimize.coverage.Labelers

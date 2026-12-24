@@ -1,0 +1,244 @@
+# The gate at the support agent's model calls: what it does at each step of an episode. A change to this
+# file changes what the agent says, so `jit approve` or `jit check` applies it, after the rules every
+# gates file keeps. Every setting is written out, at its value for this example or at its default, with
+# what it does above it. jit optimize revises it once enough episodes have ended.
+
+# The tools the agent talks to the customer through. send_message_to_user sends the agent's message and
+# returns the customer's reply, so it is in both lists, which are empty by default, for an agent whose
+# user types plain messages.
+user_tools:
+  # The tools whose result is the user's words.
+  replies: [send_message_to_user]
+  # The tools whose call is the agent's message to the user.
+  messages: [send_message_to_user]
+
+gates:
+  next_step:
+    # The agent whose model calls the gate decides, as its JITModel names it (default main).
+    agent: main
+    # Every model call of an episode, those after a tool's result too, since each is one step (required).
+    calls: every_call
+    # What the decision model reads: the text of every message of the call (default messages).
+    state: messages
+    # Exact matches first, then the labeler, since the agent words its messages its own way (default
+    # reply_or_id). A message in the agent's own words, sent through send_message_to_user, which the
+    # options call too, gets a label only from the labeler.
+    label: llm
+    # The LLM that labels the steps no option's tool call matches (required with label: llm), with its
+    # prices in dollars per million tokens.
+    labeler:
+      model: us.anthropic.claude-haiku-4-5-20251001-v1:0
+      price: {input: 1.0, output: 5.0, cache_read: 0.1, cache_write: 1.25}
+    # Whether an option may fire again right after it fired, with no step of the LLM between (default false).
+    repeat: false
+    # The most fires of the gate's options together in one episode (default none), learned: each version
+    # caps them at the 90th percentile of how many steps the LLM took with options that fire, in the
+    # episodes it handled whole, so a version that loops through different steps hands the episode back to
+    # the LLM, while one that does what the LLM does is almost never stopped.
+    max_fires: learned
+    # The most candidate calls that the options that expand make at one step, together, in the options'
+    # order (default 16).
+    max_candidates: 24
+    # Each option's id, what it is (which the decision model and the labeler read), and the message the
+    # agent sends when the gate's decision model picks it. Each option's max_fires is learned, at the 90th
+    # percentile of how often the LLM took it in the episodes it handled whole. agent_tool and
+    # other_message have no effect, so the LLM takes those steps.
+    options:
+      - id: check_status_bar
+        description: "ask the customer to look at the phone's status bar and report the icons"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please look at the status bar at the top of your phone's screen and tell me which icons you see?"}}
+        max_fires: learned
+      - id: check_network_status
+        description: "ask the customer to check the phone's cellular and Wi-Fi connection status"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your phone's network status and tell me what it shows for cellular and Wi-Fi?"}}
+        max_fires: learned
+      - id: check_network_mode_preference
+        description: "ask the customer to check the preferred network mode"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your phone's preferred network mode (for example 5G, LTE/4G or 3G) and tell me what it is set to?"}}
+        max_fires: learned
+      - id: run_speed_test
+        description: "ask the customer to run a speed test"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please run a speed test on your phone and tell me the result?"}}
+        max_fires: learned
+      - id: check_sim_status
+        description: "ask the customer to check the SIM card status"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your SIM card status and tell me what your phone shows?"}}
+        max_fires: learned
+      - id: check_data_restriction_status
+        description: "ask the customer to check for data-limiting features"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check whether any data-limiting features, such as Data Saver, are active on your phone?"}}
+        max_fires: learned
+      - id: check_apn_settings
+        description: "ask the customer to check the APN settings"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your phone's APN settings and tell me what they show?"}}
+        max_fires: learned
+      - id: check_wifi_status
+        description: "ask the customer to check the Wi-Fi status"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your Wi-Fi status and tell me what it shows?"}}
+        max_fires: learned
+      - id: check_wifi_calling_status
+        description: "ask the customer whether Wi-Fi Calling is enabled"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check whether Wi-Fi Calling is turned on in your phone's settings?"}}
+        max_fires: learned
+      - id: check_vpn_status
+        description: "ask the customer whether a VPN is connected"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check whether a VPN is connected on your phone?"}}
+        max_fires: learned
+      - id: check_installed_apps
+        description: "ask the customer to list the installed apps"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check which apps are installed on your phone and list them for me?"}}
+        max_fires: learned
+      - id: can_send_mms
+        description: "ask the customer to check whether the messaging app can send MMS"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check whether your messaging app can send MMS (picture) messages?"}}
+        max_fires: learned
+      - id: check_payment_request
+        description: "ask the customer whether a payment request was received"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check whether you have received a payment request from us?"}}
+        max_fires: learned
+      - id: toggle_airplane_mode
+        description: "ask the customer to toggle Airplane Mode"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please toggle Airplane Mode on your phone and let me know once it's done?"}}
+        max_fires: learned
+      - id: reseat_sim_card
+        description: "ask the customer to remove and reinsert the SIM card"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please remove your SIM card, reinsert it, and let me know once it's done?"}}
+        max_fires: learned
+      - id: toggle_data
+        description: "ask the customer to toggle mobile data"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please toggle Mobile Data on your phone and let me know once it's done?"}}
+        max_fires: learned
+      - id: toggle_roaming
+        description: "ask the customer to toggle Data Roaming"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please toggle Data Roaming on your phone and let me know once it's done?"}}
+        max_fires: learned
+      - id: toggle_data_saver_mode
+        description: "ask the customer to toggle Data Saver mode"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please toggle Data Saver mode on your phone and let me know once it's done?"}}
+        max_fires: learned
+      - id: reset_apn_settings
+        description: "ask the customer to reset the APN settings to default"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please reset your phone's APN settings to the default and let me know once it's done?"}}
+        max_fires: learned
+      - id: toggle_wifi
+        description: "ask the customer to toggle Wi-Fi"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please toggle Wi-Fi on your phone and let me know once it's done?"}}
+        max_fires: learned
+      - id: toggle_wifi_calling
+        description: "ask the customer to toggle Wi-Fi Calling"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please toggle Wi-Fi Calling on your phone and let me know once it's done?"}}
+        max_fires: learned
+      - id: connect_vpn
+        description: "ask the customer to connect the VPN"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please connect to your VPN and let me know once it's done?"}}
+        max_fires: learned
+      - id: disconnect_vpn
+        description: "ask the customer to disconnect the VPN"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please disconnect your VPN and let me know once it's done?"}}
+        max_fires: learned
+      - id: reboot_device
+        description: "ask the customer to restart the phone"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please restart your phone and let me know once it's back on?"}}
+        max_fires: learned
+      - id: make_payment
+        description: "ask the customer to pay the bill from the payment request"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please make the payment for the bill I sent you and let me know once it's done?"}}
+        max_fires: learned
+      # The agent's own tool calls that the conversation so far makes possible, each option one call per
+      # set of values for its arguments, in the order the agent most often makes these calls. An
+      # argument's values come from earlier tool results and calls, under its own name or one of its
+      # keys, and from its pattern's matches in any message, the most recent first, at most 6. The
+      # telecom tools return JSON, and every argument here is a string, but gb_amount, a number.
+      # get_details_by_id looks up any id, and each kind of id is an option of its own, so that each keeps
+      # its own 6 most recent values, which newer ids of other kinds would otherwise take. A lookup may
+      # follow another with no step of the LLM between (repeat), since each looks up another id.
+      - id: lookup_line
+        description: "the agent looks up one of the customer's lines by its id"
+        expand:
+          tool: get_details_by_id
+          arguments:
+            id: {keys: [line_ids, line_id], pattern: '\bL\d{4,}\b', type: string}
+        repeat: true
+        max_fires: learned
+      - id: lookup_plan
+        description: "the agent looks up a line's plan by its id"
+        expand:
+          tool: get_details_by_id
+          arguments:
+            id: {keys: [plan_id], pattern: '\bP\d{4,}\b', type: string}
+        repeat: true
+        max_fires: learned
+      - id: lookup_device
+        description: "the agent looks up a line's device by its id"
+        expand:
+          tool: get_details_by_id
+          arguments:
+            id: {keys: [device_id], pattern: '\bD\d{4,}\b', type: string}
+        repeat: true
+        max_fires: learned
+      - id: lookup_bill
+        description: "the agent looks up one of the customer's bills by its id"
+        expand:
+          tool: get_details_by_id
+          arguments:
+            id: {keys: [bill_ids, bill_id], pattern: '\bB\d{4,}\b', type: string}
+        repeat: true
+        max_fires: learned
+      - id: lookup_customer
+        description: "the agent looks up the customer's account by their phone number"
+        expand:
+          tool: get_customer_by_phone
+          arguments:
+            phone_number: {pattern: '\b\d{3}-\d{3}-\d{4}\b', type: string}
+        max_fires: learned
+      - id: check_data_usage
+        description: "the agent checks a line's data usage"
+        expand:
+          tool: get_data_usage
+          arguments:
+            customer_id: {type: string}
+            line_id: {keys: [line_ids], type: string}
+        max_fires: learned
+      - id: enable_roaming
+        description: "the agent turns on roaming for a line"
+        expand:
+          tool: enable_roaming
+          arguments:
+            customer_id: {type: string}
+            line_id: {keys: [line_ids], type: string}
+        max_fires: learned
+      - id: check_bills
+        description: "the agent looks up the customer's bills"
+        expand:
+          tool: get_bills_for_customer
+          arguments:
+            customer_id: {type: string}
+        max_fires: learned
+      - id: request_payment
+        description: "the agent sends the customer a payment request for a bill"
+        expand:
+          tool: send_payment_request
+          arguments:
+            customer_id: {type: string}
+            bill_id: {keys: [bill_ids], type: string}
+        max_fires: learned
+      # Last, since its candidates are every line for every amount the conversation names in GB.
+      - id: refuel_data
+        description: "the agent adds as many GB of data to a line as the customer asked for"
+        expand:
+          tool: refuel_data
+          arguments:
+            customer_id: {type: string}
+            line_id: {keys: [line_ids], type: string}
+            gb_amount: {pattern: '(\d+(?:\.\d+)?)\s*GB', type: number}
+        max_fires: learned
+      # The agent ends the conversation, which done does, with no arguments, so it is a fixed call.
+      - id: end_conversation
+        description: "the agent ends the conversation, once the customer's issue is resolved or they want to stop"
+        tool_call: {name: done}
+        max_fires: learned
+      - id: agent_tool
+        description: "the agent calls one of its own tools in a way no other option is, such as a lookup of an id the conversation hasn't shown, a plan change, or a transfer to a human agent"
+        labels: other_tool_calls
+      - id: other_message
+        description: "the agent sends any other message: a question, an explanation, a request needing specific values (an app name, a permission, a network mode, APN values), or a final answer"

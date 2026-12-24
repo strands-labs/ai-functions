@@ -1,0 +1,168 @@
+# How every decision point of this JIT folder compiles and is accepted: the base decision model, when a
+# decision point compiles, how a compile trains, when its result is accepted, and what compute and the
+# LLM cost. Every setting is written out at its default, with what it does above it, but train's,
+# which go to HMF as they are. Each job folder keeps a copy of the recipe it was trained with. A
+# decision point's entry in decision_points.yaml may change any section for that point alone.
+
+base_model:
+  # The base decision model's folder on the machine that trains (an HMF decision model); give this or
+  # hub.
+  path: null
+  # Instead of path, a model on the Hugging Face Hub as owner/name (an HMF decision model, or a Strands
+  # Decider v1 or v2 checkpoint), pinned to its commit at a first compile.
+  hub: StrandsAgents/strands-decider-2B-hobson-v21
+  # With hub, the branch, tag, or commit to pin from; unused with path.
+  revision: main
+  # How the model's prompts are laid out (strands, strands_chat, question_first, or read_twice); null
+  # reads it from the model's decision_prompt.json, and a value must match it.
+  prompt_format: null
+  # How options are labeled in its prompts (numbers or letters); null reads it from the model.
+  option_labels: null
+  # Whether its prompts start with the BOS token; null reads it from the model.
+  force_bos: null
+  # The longest prompt to train on and answer, in tokens. Longer states are shortened the same way in
+  # training and live, keeping their beginning and their latest part, and a job warns when it is
+  # longer than the prompts the base model was trained on.
+  max_len: 4096
+
+compile:
+  # The labels a decision point needs before its first compile.
+  first_labels: 1000
+  # The fewest labels the first compile needs in each of the calibration and held-out splits, so that
+  # its result can be checked.
+  min_split_labels: 50
+  # With no version live, the new labels since the last compile that start another one.
+  growth_before_live: 750
+  # With a version live, recompile once the labels reach this many times those it was trained on.
+  growth_factor_live: 2.0
+  # With a version live, after a recompile that was not accepted, the new labels since it that any
+  # trigger waits for before another compile.
+  growth_after_rejected: 750
+  # Recompile when the live version answers a share of the recent calls below this times the share it
+  # answered over its first sessions live.
+  utilization_ratio: 0.8
+  # Recompile when the live version agrees with the LLM on fewer of the recent audits than this share,
+  # judged by the upper end of the agreement's confidence interval (see agreement_z).
+  agreement_target: 0.85
+  # The fewest audits in the recent window for agreement to be judged at all, which the quality
+  # guard also needs of an option's shadow picks or audits before it moves the option.
+  min_audits: 20
+  # The most of one session's shadow picks or audits that count toward min_audits when the quality
+  # guard judges an option, so that one long conversation can't make up most of the evidence.
+  max_picks_per_session: 4
+  # The width, in standard deviations on each side, of the Wilson score interval of the recent
+  # agreement, so that 1.0 gives a 68% confidence interval, 1.96 a 95% one, and 0 compares the
+  # measured agreement itself.
+  agreement_z: 1.0
+  # The most recent sessions over which the live version's answered share, agreement, and failed calls
+  # are measured.
+  window_sessions: 50
+  # The sessions that must pass after a compile, or a failed job, before another starts.
+  cooldown_sessions: 24
+  # Which labels count toward compiling and are trained on: all (every label, the same weight),
+  # unbiased (collecting, audit, and exploration only), or all_weighted (every label, audits weighted
+  # by 1 / audit_rate).
+  label_policy: all
+  # The seed that assigns each session to train, calibration, or held-out, kept for the decision
+  # point's life, so that rows trained on never move into a check.
+  split_seed: 0
+  # The largest share of the live version's recent calls that may have failed (its server down or
+  # failing) for that window to judge it; above it, the utilization and agreement triggers wait.
+  max_failed_share: 0.05
+
+recompile:
+  # How a recompile that continues the live adapter trains: full (every label, for train's
+  # num_train_epochs, as a first compile does) or warm (the labels since the live adapter's compile,
+  # plus replayed earlier ones).
+  mode: full
+  # The epochs of a warm recompile.
+  epochs: 1.0
+  # The earlier training rows replayed per new one in a warm recompile, so that it doesn't forget them.
+  replay: 1.0
+  # The seed that picks the replayed rows.
+  replay_seed: 0
+
+# The weight of the KL term that keeps a new adapter's answers close to its starting model's, whose own
+# answers each job computes for every training row first; 0 turns both off.
+kl_weight: 0.3
+
+acceptance:
+  # How calibration picks the threshold, one of HMF's gate rules that a target accuracy sets:
+  # accuracy_lower_bound (the lowest threshold whose taken answers' Wilson lower bound reaches the
+  # target), accuracy (their accuracy reaches it), or marginal_accuracy (that of the last answers
+  # taken reaches it).
+  rule: accuracy
+  # The accuracy, against the LLM's labels, that the held-out answers taken at the threshold must reach,
+  # by the lower end of their confidence interval (see z), for the version to be accepted.
+  target: 0.9
+  # The fewest held-out answers taken at the threshold to judge the version by.
+  min_taken: 20
+  # The width, in standard deviations on each side, of the Wilson score interval of the held-out
+  # accuracy, so that 1.0 gives a 68% confidence interval and 1.96 a 95% one; it must be above 0.
+  z: 1.0
+  # The lowest threshold, on the top answer's probability, that the live version answers at; a fitted
+  # threshold below it is raised to it before the held-out check.
+  min_threshold: 0.5
+  # What the held-out answers are judged by: accuracy (that of the answers taken at the threshold) or
+  # pipeline_f1 (the F1 of the pipeline that answers with the LLM's labels where the model's answers
+  # are not taken), which target applies to.
+  measure: accuracy
+  # The accuracy that calibration fits the threshold to, and, with pipeline_f1, that the taken answers
+  # must reach on their own; null is target.
+  gate_target: null
+  # Whether a recompile is judged against the live version on the same held-out rows, rather than
+  # against target and gate_target.
+  compare_to_live: false
+  # How much lower than the live version's a recompile's value per held-out row may be and still be
+  # accepted, so that 0.01 is one right answer per hundred rows.
+  margin: 0.0
+
+# HMF's training settings, which go into each job's train.yaml as they are, so that any setting HMF
+# supports can be added here. global_batch_size is the rows of each optimizer step on all of a job's
+# GPUs together, and per_device_train_batch_size the most rows a GPU takes in one pass; each job sets
+# the accumulation steps that make up the global batch on its GPUs.
+train:
+  finetuning_type: lora
+  lora_rank: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  lora_target: all
+  num_train_epochs: 3
+  global_batch_size: 32
+  per_device_train_batch_size: 8
+  learning_rate: 1.0e-4
+  decision_head_lr: 1.0e-4
+  lr_scheduler_type: constant_with_warmup
+  warmup_steps: 0.03
+  max_grad_norm: 1.0
+  seed: 0
+  bf16: true
+  eval_strategy: "no"
+  save_strategy: epoch
+  logging_steps: 10
+
+# How the quality guard keeps a live version to the LLM's decisions, beside the agreement settings of
+# compile, which it shares with the recompile trigger.
+quality:
+  # How much lower than the mean reward of the explored sessions' runs the mean reward of every other
+  # session's runs may be, since the live version went live, before the version is stopped.
+  reward_margin: 0.05
+  # How many times an option may be sent back to shadow before it stays there until its question
+  # changes.
+  max_returns_to_shadow: 3
+  # The width, in standard errors, of the interval of the difference of the two mean rewards, whose
+  # upper end must fall below -reward_margin to stop the version, a 95% interval at 2.0. A stop waits
+  # for a person, and the guard checks at every pass, so it needs strong evidence.
+  reward_z: 2.0
+
+cost:
+  # Dollars per GPU-hour, for training and serving; null leaves GPU dollars out of the reports.
+  gpu_hour: null
+  # Dollars per million input tokens of the LLM; null leaves LLM dollars out of the reports.
+  llm_input_per_million: null
+  # Dollars per million output tokens of the LLM.
+  llm_output_per_million: null
+  # Dollars per million input tokens read from the LLM's prompt cache.
+  llm_cache_read_per_million: null
+  # Dollars per million input tokens written to the LLM's prompt cache.
+  llm_cache_write_per_million: null

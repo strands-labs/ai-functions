@@ -1,0 +1,37 @@
+# The tau-bench example of JIT, a uv project of its own, since the tau-bench commit it pins runs on
+# Python 3.12 and 3.13 only, and installs from its clone in tau2-bench/ (see README.md).
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jit-tau-example"
+version = "0.1.0"
+description = "JIT on tau-bench's telecom domain: a support agent on ai-functions whose routine steps decision models learn"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    # ai-functions with JIT's extra, AutoHelix, which jit optimize runs.
+    "strands-ai-functions[jit]",
+    # tau-bench: the telecom domain, its user simulator, its evaluator, and its gym environment.
+    "tau2[gym]",
+    # The audioop module tau-bench imports, which Python's own library dropped in 3.13.
+    "audioop-lts; python_version >= '3.13'",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+
+[tool.uv.sources]
+strands-ai-functions = { path = "../../..", editable = true }
+# tau-bench from its clone in tau2-bench/, editable, so that it finds its data/ there.
+tau2 = { path = "tau2-bench", editable = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["tau_demo"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

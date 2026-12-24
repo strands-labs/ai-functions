@@ -1,0 +1,51 @@
+# Where this JIT folder's decision models train and are served: on another machine, reached over SSH.
+# Every setting is written out at its default, with what it does above it.
+kind: ssh
+# The folder here to write job folders in, and to copy their reports back to, relative to this file.
+jobs_dir: state/jobs
+# The machine, as ssh takes it: an alias of ~/.ssh/config, user@host, or a host name.
+host: $host
+# The folder on the machine to run job folders in, with Hub base models kept in models next to it,
+# unless models_root says otherwise.
+remote_root: $remote_root
+# HMF's training/ folder on the machine, or the repository folder that holds it.
+hmf_dir: $hmf_dir
+# An HMF image on the machine to run each job and server in, in a container of its own.
+image: $image
+# The command run in hmf_dir that installs HMF in each container, or null for an image that has HMF
+# already.
+install: pip install --quiet -e .
+# With no image, the HMF environment's folder on the machine, or null for the hmf on its PATH.
+env: null
+# More environment variables for the jobs, with numbers written as they read.
+environment: {}
+# A command each job's commands run under, as a list of its words.
+prefix: []
+# The GPUs each job trains on.
+gpus_per_job: 1
+# The machine's GPUs, or null to count them with nvidia-smi.
+gpus_total: null
+# The most jobs that run at once, at most as many as the GPUs allow.
+max_jobs: 8
+# More folders of the machine to mount in each job's container, besides the ones it needs.
+mounts: []
+# Where base models from the Hub are kept on the machine, or null for models next to remote_root.
+models_root: null
+# The machine's SSH port, or null for ssh's.
+port: null
+# The SSH key to use, or null for ssh's.
+identity_file: null
+# More options for ssh, such as ["-o", "ProxyCommand=..."].
+ssh_options: []
+serving:
+  # The first and last port of the machine's 127.0.0.1 that servers may listen on, which your machine
+  # reaches through SSH.
+  ports: [8100, 8199]
+  # How long a version's server keeps running after another version took its place, in seconds, so
+  # that the calls already sent to it get their answers, since a run sends its later calls to the LLM.
+  grace_seconds: 60
+  # Whether servers answer through CUDA graphs, which makes each reply several times faster on a GPU,
+  # and their start slower.
+  cuda_graphs: false
+  # How long a server may take to load its model and answer, in seconds.
+  start_timeout: 1800

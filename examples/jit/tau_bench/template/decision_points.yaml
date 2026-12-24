@@ -1,0 +1,5 @@
+# The question of the gate, which its decision model is asked at each step. Its live settings, such as
+# the audit and exploration rates, are config.yaml's.
+points:
+  next_step:
+    question: What will the phone-carrier support agent do in its next step?

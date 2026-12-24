@@ -1,0 +1,8 @@
+# Each decision point's question, and the live settings and recipe changes a person sets for it,
+# over config.yaml's live section and recipe.yaml. A gate needs an entry here, such as:
+#
+#   points:
+#     next_step:
+#       question: What does the support agent do next?
+#       threshold: 0.8
+points: {}

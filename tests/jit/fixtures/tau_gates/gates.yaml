@@ -1,0 +1,162 @@
+user_tools:
+  replies: [send_message_to_user]
+  messages: [send_message_to_user]
+
+gates:
+  next_step:
+    calls: every_call
+    label: llm
+    labeler:
+      model: us.anthropic.claude-haiku-4-5-20251001-v1:0
+      price: {input: 1.0, output: 5.0, cache_read: 0.1, cache_write: 1.25}
+    max_fires: learned
+    max_candidates: 24
+    options:
+      - id: ask_identity
+        description: "before the customer is identified, ask for the phone number, customer ID, or full name with date of birth to look up the account"
+        tool_call: {name: send_message_to_user, input: {message: "I'd be happy to help. First, I need to verify your identity. Could you please provide your phone number, customer ID, or your full name along with your date of birth?"}}
+        max_fires: learned
+      - id: lookup_customer_by_phone
+        description: "look up the customer's account by the phone number the customer gave"
+        expand:
+          tool: get_customer_by_phone
+          arguments:
+            phone_number: {keys: [phone_number], pattern: '\b\d{3}-\d{3}-\d{4}\b', type: string}
+        max_fires: learned
+      - id: ask_which_line
+        description: "after the account is found, ask which phone number on the account has the problem"
+        tool_call: {name: send_message_to_user, input: {message: "Thank you, I've verified your account. Which phone number on your account is having the issue?"}}
+        max_fires: learned
+      - id: lookup_line
+        description: "look up one of the customer's lines by its line id"
+        expand:
+          tool: get_details_by_id
+          arguments:
+            id: {keys: [line_ids, line_id], pattern: '\bL\d+\b', type: string}
+        repeat: true
+        max_fires: learned
+      - id: lookup_plan
+        description: "look up the details of the line's plan by its plan id, such as its data limit"
+        expand:
+          tool: get_details_by_id
+          arguments:
+            id: {keys: [plan_id], pattern: '\bP\d+\b', type: string}
+        max_fires: learned
+      - id: lookup_data_usage
+        description: "look up the data usage of one of the customer's lines"
+        expand:
+          tool: get_data_usage
+          arguments:
+            customer_id: {keys: [customer_id], pattern: '\bC\d+\b', type: string}
+            line_id: {keys: [line_id, line_ids], pattern: '\bL\d+\b', type: string}
+        max_fires: learned
+      - id: enable_roaming
+        description: "after the customer said they are traveling abroad and the details of the line with the problem showed roaming disabled, enable roaming on that line"
+        expand:
+          tool: enable_roaming
+          arguments:
+            customer_id: {keys: [customer_id], pattern: '\bC\d+\b', type: string}
+            line_id: {keys: [line_id, line_ids], pattern: '\bL\d+\b', type: string}
+        max_fires: learned
+      - id: ask_check_status_bar
+        description: "ask the customer to check the phone's status bar and report airplane mode, signal, network type, and mobile data"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your phone's status bar and tell me what it shows, including whether Airplane Mode is on, the signal strength, the network type (such as 5G or 4G), and whether mobile data is enabled?"}}
+        max_fires: learned
+      - id: ask_can_send_mms
+        description: "ask the customer to run the can send MMS check on the phone and report the result, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Please run the \"can send MMS\" check on your phone and let me know what it reports."}}
+        max_fires: learned
+      - id: ask_try_sending_mms
+        description: "ask the customer only to try sending a picture message (MMS) now and say whether it went through, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Please try sending a picture message now and let me know whether it goes through."}}
+        max_fires: learned
+      - id: ask_check_apn
+        description: "ask the customer only to check the phone's APN settings and report the MMSC URL, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your phone's APN settings and tell me what they show for the APN name and the MMSC URL?"}}
+        max_fires: learned
+      - id: reset_apn_and_reboot
+        description: "tell the customer only to reset the APN settings to default and then reboot the phone, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Please reset your APN settings to the default settings, then reboot your phone so the change takes effect. Let me know once your phone is back on."}}
+        max_fires: learned
+      - id: ask_check_wifi_calling
+        description: "ask the customer only to check whether Wi-Fi Calling is on or off, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your Wi-Fi Calling status and tell me whether it is ON or OFF?"}}
+        max_fires: learned
+      - id: turn_off_wifi_calling
+        description: "tell the customer only to turn Wi-Fi Calling off and then run the can send MMS check again, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Wi-Fi Calling can interfere with MMS. Please turn Wi-Fi Calling OFF, then run the \"can send MMS\" check again and tell me what it reports."}}
+        max_fires: learned
+      - id: ask_check_app_permissions
+        description: "ask the customer only to check which permissions the messaging app has, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check the permissions of your \"messaging\" app and tell me whether \"storage\" and \"sms\" are listed as granted?"}}
+        max_fires: learned
+      - id: ask_check_sim_status
+        description: "ask the customer only to check the SIM card status on the phone, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your SIM card status on your phone and tell me what it shows, such as Active, Missing, or Locked?"}}
+        max_fires: learned
+      - id: reseat_sim
+        description: "tell the customer only to reseat the SIM card and then check the SIM status again, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Please reseat your SIM card (remove it and insert it again), then check your SIM status again and tell me what it shows."}}
+        max_fires: learned
+      - id: turn_off_airplane_mode
+        description: "after the phone showed Airplane Mode ON, tell the customer only to turn Airplane Mode off, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Airplane Mode disables all wireless connections, including cellular service and mobile data. Please turn Airplane Mode OFF on your phone, then let me know once it's done."}}
+        max_fires: learned
+      - id: turn_on_mobile_data
+        description: "after the phone showed mobile data disabled, tell the customer only to turn mobile data on, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Your mobile data is turned off. Please turn mobile data ON on your phone, then let me know once it's done."}}
+        max_fires: learned
+      - id: set_network_mode_4g_5g
+        description: "after the phone showed a 2G or 3G network or network mode, tell the customer only to set the network mode preference to 4g_5g_preferred, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Please set your phone's network mode preference to \"4g_5g_preferred\" so it can connect to faster 4G and 5G networks, then let me know once it's done."}}
+        max_fires: learned
+      - id: ask_run_speed_test
+        description: "ask the customer only to run a speed test on the phone and report the result, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please run a speed test on your phone and tell me the result it reports?"}}
+        max_fires: learned
+      - id: ask_check_vpn
+        description: "ask the customer only to check the phone's VPN status (whether a VPN is connected and its performance), with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your phone's VPN status and tell me whether a VPN is connected and, if so, what its performance level is?"}}
+        max_fires: learned
+      - id: disconnect_vpn
+        description: "after the VPN status showed a connected VPN with poor performance, tell the customer only to disconnect the VPN, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "A VPN with poor performance can slow down or block your mobile data. Please disconnect your VPN, then let me know once it's done."}}
+        max_fires: learned
+      - id: ask_check_data_restriction
+        description: "ask the customer only to check the phone's data restriction status (whether Data Saver mode is on), with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Could you please check your phone's data restriction status and tell me whether Data Saver mode is on?"}}
+        max_fires: learned
+      - id: turn_off_data_saver
+        description: "after the phone showed Data Saver mode ON, tell the customer only to turn Data Saver mode off, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Data Saver mode restricts your mobile data and can slow it down. Please turn Data Saver mode OFF, then let me know once it's done."}}
+        max_fires: learned
+      - id: turn_on_data_roaming
+        description: "after the customer said they are abroad and the phone showed Data Roaming off, tell the customer to turn Data Roaming on, with no check or fix other than mobile data asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Since you're outside your home network, your phone needs Data Roaming turned on to use mobile data there. Please make sure Mobile Data is ON, turn Data Roaming ON, then let me know once it's done."}}
+        max_fires: learned
+      - id: grant_messaging_permissions
+        description: "after the app permissions check showed the messaging app missing storage or sms, tell the customer only to grant the missing permission, with no other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Your messaging app needs both the \"storage\" and \"sms\" permissions to send picture messages. Please grant the messaging app whichever of these two permissions is missing, then let me know once it's done."}}
+        max_fires: learned
+      - id: reboot_phone
+        description: "tell the customer only to reboot the phone so the changes take effect, with no APN reset or other check or fix asked for in the message (an explanation, a finding, or thanks around the request is fine)"
+        tool_call: {name: send_message_to_user, input: {message: "Please reboot your phone so the changes take effect, and let me know once it's back on."}}
+        max_fires: learned
+      - id: ask_anything_else
+        description: "after the customer confirmed the problem is fixed, say you are glad and ask whether there is anything else to help with"
+        tool_call: {name: send_message_to_user, input: {message: "Wonderful, I'm so glad that's working now! Is there anything else I can help you with today?"}}
+        max_fires: learned
+      - id: transfer_message
+        description: "right after transfer_to_human_agents succeeds, tell the customer they are being transferred"
+        tool_call: {name: send_message_to_user, input: {message: "YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON."}}
+        max_fires: learned
+      - id: end_conversation
+        description: "the conversation has ended, so call done"
+        tool_call: {name: done, input: {}}
+        max_fires: learned
+      - id: agent_tool
+        description: "the agent calls one of its account or line tools, not send_message_to_user, in a way no other option is"
+        labels: other_tool_calls
+      - id: other_message
+        description: "the agent sends the customer any other message through send_message_to_user, or answers in plain text"
+        labels: other_answers

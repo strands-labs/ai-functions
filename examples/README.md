@@ -62,6 +62,7 @@ Lean automatically; see [Verified](#verified) for native compilation setup.
 | Choose models according to cost and expected success         | [Economics](#economics) |
 | Give an object AI methods and hand them to other agents      | [Methods](#methods) |
 | Keep an agent's skills in a repo that improves from sessions | [Workspaces](#workspaces) |
+| Learn an LLM's routine decisions with a small model          | [JIT](#jit) |
 | Use Claude Code or Kiro as a thread                          | [Integrations](#integrations) |
 | Verify the agent's work or compile a verified implementation | [Verified](#verified) |
 | Explore a larger learning loop or benchmark                  | [Projects](#projects) |
@@ -205,6 +206,15 @@ through commits you review. See [the workspace guide](../docs/workspace.md).
 | Example | What it teaches | Run |
 | --- | --- | --- |
 | [Release agent](workspace/release-agent/) | A small workspace: a Claude Code plugin with one skill, always-on instructions, a frozen script and the built-in `improve` module. | Follow [the guide's walkthrough](../docs/workspace.md#try-it-with-the-example-workspace). |
+
+## JIT
+
+Train small decision models on the routine decisions your LLM calls make, and let them answer in
+the LLM's place once they agree with it. See [the JIT guide](../docs/jit.md).
+
+| Example | What it teaches | Run | Extra setup |
+| --- | --- | --- | --- |
+| [tau-bench](jit/tau_bench/README.md) | A support agent whose next step a gate learns, in tau-bench's telecom domain, through JIT's whole loop of recording, placing gates, training, and serving. | Follow its README; after its install steps, `(cd jit/tau_bench && uv run pytest -q smoke_test.py)` runs it offline. | Its own uv project on Python 3.13, a tau-bench checkout, model access on Bedrock, and a GPU machine for training. |
 
 ## Projects
 

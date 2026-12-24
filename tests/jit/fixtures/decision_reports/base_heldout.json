@@ -1,0 +1,8 @@
+{
+  "overall": {
+    "n": 144,
+    "accuracy": 0.42
+  },
+  "data": "/data/route/heldout.jsonl",
+  "num_rows": 144
+}

@@ -1,0 +1,44 @@
+{
+  "overall": {
+    "n": 144,
+    "accuracy": 0.903,
+    "ece": 0.04,
+    "ece_top_probability": 0.04,
+    "nll": 0.31
+  },
+  "by_kind": {
+    "choice": {
+      "n": 144,
+      "accuracy": 0.903
+    }
+  },
+  "data": "/data/route/heldout.jsonl",
+  "split": "all",
+  "limit": 0,
+  "seed": 0,
+  "num_rows": 144,
+  "num_skipped": 0,
+  "calibrated": true,
+  "temperature_by_kind": {
+    "choice": 1.24
+  },
+  "ordinal_smoothing": 0.1,
+  "gate": {
+    "by_kind": {
+      "choice": {
+        "rows": 144,
+        "taken": 96,
+        "share": 0.667,
+        "accuracy": 0.979
+      }
+    },
+    "overall": {
+      "rows": 144,
+      "taken": 96,
+      "share": 0.667,
+      "accuracy": 0.979
+    },
+    "rule": "accuracy_lower_bound",
+    "target": 0.9
+  }
+}
