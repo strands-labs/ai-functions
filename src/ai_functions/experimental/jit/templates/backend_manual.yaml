@@ -1,0 +1,9 @@
+# Where this JIT folder's decision models train and are served: by hand. The runner writes each job
+# folder, with a README.md of the commands to train it and serve its version, and judges the job once
+# its reports are copied back. Every setting is written out at its default, with what it does above it.
+kind: manual
+# The folder here to write job folders in, relative to this file.
+jobs_dir: state/jobs
+# Where the job folders are when they run, such as a folder of the machine that trains, or null when
+# they run where they are written.
+location_root: null

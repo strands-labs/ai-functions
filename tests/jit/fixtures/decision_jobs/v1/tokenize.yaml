@@ -1,0 +1,17 @@
+model_name_or_path: "/models/base"
+stage: "decision"
+dataset_dir: "/jobs/job1/triage_0845730f124eef31_v1/data"
+dataset: "triage_0845730f124eef31_train"
+tokenized_path: "/jobs/job1/triage_0845730f124eef31_v1/tokenized"
+seed: 0
+val_size: 0
+preprocessing_num_workers: 4
+packing: false
+streaming: false
+decision_num_augmentations: 3
+decision_prompt_format: "read_twice"
+decision_option_labels: "numbers"
+decision_force_bos: false
+cutoff_len: 8192
+decision_label_folder: "starting-model"
+decision_teacher_model: "/models/base"

@@ -1,0 +1,56 @@
+{
+  "method": "nll",
+  "temperature": 1.24,
+  "temperature_by_kind": {
+    "choice": 1.24
+  },
+  "ordinal_smoothing": 0.1,
+  "min_rows_per_kind": 50,
+  "data": "/data/route/calibration.jsonl",
+  "split": "all",
+  "limit": 0,
+  "seed": 0,
+  "num_rows": 185,
+  "num_skipped": 0,
+  "before": {
+    "n": 185,
+    "accuracy": 0.89,
+    "ece": 0.06,
+    "ece_top_probability": 0.05,
+    "nll": 0.33
+  },
+  "after_overall_temperature": {
+    "n": 185,
+    "accuracy": 0.89,
+    "ece": 0.03,
+    "ece_top_probability": 0.03,
+    "nll": 0.3
+  },
+  "after": {
+    "n": 185,
+    "accuracy": 0.89,
+    "ece": 0.03,
+    "ece_top_probability": 0.03,
+    "nll": 0.3
+  },
+  "gate": {
+    "rule": "accuracy_lower_bound",
+    "target": 0.9,
+    "params": {},
+    "take_options": null,
+    "min_count": 20,
+    "use_weights": false,
+    "thresholds": {
+      "choice": 0.83
+    },
+    "fitted": {
+      "choice": {
+        "rows": 185,
+        "candidates": 185,
+        "taken": 120,
+        "share": 0.65,
+        "accuracy": 0.97
+      }
+    }
+  }
+}

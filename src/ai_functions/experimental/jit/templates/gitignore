@@ -1,0 +1,4 @@
+# The backend file names machines, and state/ holds the runs, labels, and models, which stay with
+# this machine.
+backend.yaml
+state/

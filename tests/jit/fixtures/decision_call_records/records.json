@@ -1,0 +1,883 @@
+{
+ "answered": {
+  "events": [
+   {
+    "answer": "happy",
+    "confidence": 0.8,
+    "cost": {
+     "decision_model_latency_ms": 3
+    },
+    "decision_model": "SetDecisionModel",
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_model",
+    "latency_ms": 3,
+    "model_id": "fake-1",
+    "outcome": "answered",
+    "probabilities": {
+     "angry": 0.1,
+     "happy": 0.9
+    },
+    "provider_name": "fake",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "state": "Classify how the customer feels: It broke."
+   }
+  ],
+  "questions": [
+   {
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "fingerprint_version": 1,
+    "function_name": "classify",
+    "kind": "choice",
+    "options": [
+     "happy",
+     "angry"
+    ],
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "template": "Classify how the customer feels: {review}",
+    "text": "Choose the answer the text above asks for."
+   }
+  ],
+  "rows": [
+   {
+    "answer": "happy",
+    "confidence": 0.8,
+    "cost": {
+     "decision_model_latency_ms": 3
+    },
+    "decision_model": "SetDecisionModel",
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "latency_ms": 3,
+    "model_id": "fake-1",
+    "outcome": "answered",
+    "probabilities": {
+     "angry": 0.1,
+     "happy": 0.9
+    },
+    "provider_name": "fake",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "recorded_at": "<time>",
+    "session": "<session>",
+    "state": "Classify how the customer feels: It broke.",
+    "type": "decision_model"
+   }
+  ],
+  "value": "happy"
+ },
+ "audited": {
+  "events": [
+   {
+    "answer": "happy",
+    "confidence": 0.8,
+    "decision_model": "SetDecisionModel",
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_model",
+    "latency_ms": 3,
+    "model_id": "fake-1",
+    "outcome": "audited",
+    "probabilities": {
+     "angry": 0.1,
+     "happy": 0.9
+    },
+    "provider_name": "fake",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "state": "Classify how the customer feels: It broke."
+   },
+   {
+    "audit_rate": 1.0,
+    "cost": {
+     "decision_model_latency_ms": 3,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": "happy",
+    "decision_model_confidence": 0.8,
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_label",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "source": "audit",
+    "state": "Classify how the customer feels: It broke."
+   }
+  ],
+  "questions": [
+   {
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "fingerprint_version": 1,
+    "function_name": "classify",
+    "kind": "choice",
+    "options": [
+     "happy",
+     "angry"
+    ],
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "template": "Classify how the customer feels: {review}",
+    "text": "Choose the answer the text above asks for."
+   }
+  ],
+  "rows": [
+   {
+    "audit_rate": 1.0,
+    "cost": {
+     "decision_model_latency_ms": 3,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": "happy",
+    "decision_model_confidence": 0.8,
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "recorded_at": "<time>",
+    "session": "<session>",
+    "source": "audit",
+    "state": "Classify how the customer feels: It broke.",
+    "type": "llm"
+   }
+  ],
+  "value": "angry"
+ },
+ "collected": {
+  "events": [
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": null,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": null,
+    "decision_model_confidence": null,
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_label",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "source": "collecting",
+    "state": "Classify how the customer feels: It broke."
+   }
+  ],
+  "questions": [
+   {
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "fingerprint_version": 1,
+    "function_name": "classify",
+    "kind": "choice",
+    "options": [
+     "happy",
+     "angry"
+    ],
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "template": "Classify how the customer feels: {review}",
+    "text": "Choose the answer the text above asks for."
+   }
+  ],
+  "rows": [
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": null,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": null,
+    "decision_model_confidence": null,
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "recorded_at": "<time>",
+    "session": "<session>",
+    "source": "collecting",
+    "state": "Classify how the customer feels: It broke.",
+    "type": "llm"
+   }
+  ],
+  "value": "angry"
+ },
+ "deferred": {
+  "events": [
+   {
+    "answer": "Uncertain",
+    "confidence": 0.2,
+    "decision_model": "SetDecisionModel",
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_model",
+    "latency_ms": 3,
+    "model_id": "fake-1",
+    "outcome": "deferred",
+    "probabilities": {
+     "angry": 0.1,
+     "happy": 0.9
+    },
+    "provider_name": "fake",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "state": "Classify how the customer feels: It broke."
+   },
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": 3,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": "happy",
+    "decision_model_confidence": 0.2,
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_label",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "source": "deferred",
+    "state": "Classify how the customer feels: It broke."
+   }
+  ],
+  "questions": [
+   {
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "fingerprint_version": 1,
+    "function_name": "classify",
+    "kind": "choice",
+    "options": [
+     "happy",
+     "angry"
+    ],
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "template": "Classify how the customer feels: {review}",
+    "text": "Choose the answer the text above asks for."
+   }
+  ],
+  "rows": [
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": 3,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": "happy",
+    "decision_model_confidence": 0.2,
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "recorded_at": "<time>",
+    "session": "<session>",
+    "source": "deferred",
+    "state": "Classify how the customer feels: It broke.",
+    "type": "llm"
+   }
+  ],
+  "value": "angry"
+ },
+ "deferred_then_llm_fails": {
+  "events": [
+   {
+    "answer": "Uncertain",
+    "confidence": 0.2,
+    "decision_model": "SetDecisionModel",
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_model",
+    "latency_ms": 3,
+    "model_id": "fake-1",
+    "outcome": "deferred",
+    "probabilities": {
+     "angry": 0.1,
+     "happy": 0.9
+    },
+    "provider_name": "fake",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "state": "Classify how the customer feels: It broke."
+   }
+  ],
+  "questions": [],
+  "rows": [],
+  "value": {
+   "failed": true
+  }
+ },
+ "explored": {
+  "events": [
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": null,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": null,
+    "decision_model_confidence": null,
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_label",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "source": "exploration",
+    "state": "Classify how the customer feels: It broke."
+   }
+  ],
+  "questions": [
+   {
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "fingerprint_version": 1,
+    "function_name": "classify",
+    "kind": "choice",
+    "options": [
+     "happy",
+     "angry"
+    ],
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "template": "Classify how the customer feels: {review}",
+    "text": "Choose the answer the text above asks for."
+   }
+  ],
+  "rows": [
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": null,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": null,
+    "decision_model_confidence": null,
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "recorded_at": "<time>",
+    "session": "<session>",
+    "source": "exploration",
+    "state": "Classify how the customer feels: It broke.",
+    "type": "llm"
+   }
+  ],
+  "value": "angry"
+ },
+ "fell_back_error": {
+  "events": [
+   {
+    "decision_model": "SetDecisionModel",
+    "decision_point": "classify",
+    "error": "ConnectionError: server down",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_model",
+    "outcome": "fell_back",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "reason": "error",
+    "session": "<session>",
+    "state": "Classify how the customer feels: It broke."
+   },
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": null,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": null,
+    "decision_model_confidence": null,
+    "decision_point": "classify",
+    "fallback_reason": "error",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_label",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "source": "fallback",
+    "state": "Classify how the customer feels: It broke."
+   }
+  ],
+  "questions": [
+   {
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "fingerprint_version": 1,
+    "function_name": "classify",
+    "kind": "choice",
+    "options": [
+     "happy",
+     "angry"
+    ],
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "template": "Classify how the customer feels: {review}",
+    "text": "Choose the answer the text above asks for."
+   }
+  ],
+  "rows": [
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": null,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": null,
+    "decision_model_confidence": null,
+    "decision_point": "classify",
+    "fallback_reason": "error",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "recorded_at": "<time>",
+    "session": "<session>",
+    "source": "fallback",
+    "state": "Classify how the customer feels: It broke.",
+    "type": "llm"
+   }
+  ],
+  "value": "angry"
+ },
+ "fell_back_invalid": {
+  "events": [
+   {
+    "decision_model": "SetDecisionModel",
+    "decision_point": "classify",
+    "error": "StructuredOutputException: the answer 'sad' is not one of the options ['happy', 'angry']",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_model",
+    "outcome": "fell_back",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "reason": "invalid",
+    "session": "<session>",
+    "state": "Classify how the customer feels: It broke."
+   },
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": null,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": null,
+    "decision_model_confidence": null,
+    "decision_point": "classify",
+    "fallback_reason": "invalid",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_label",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "source": "fallback",
+    "state": "Classify how the customer feels: It broke."
+   }
+  ],
+  "questions": [
+   {
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "fingerprint_version": 1,
+    "function_name": "classify",
+    "kind": "choice",
+    "options": [
+     "happy",
+     "angry"
+    ],
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "template": "Classify how the customer feels: {review}",
+    "text": "Choose the answer the text above asks for."
+   }
+  ],
+  "rows": [
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": null,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": null,
+    "decision_model_confidence": null,
+    "decision_point": "classify",
+    "fallback_reason": "invalid",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "recorded_at": "<time>",
+    "session": "<session>",
+    "source": "fallback",
+    "state": "Classify how the customer feels: It broke.",
+    "type": "llm"
+   }
+  ],
+  "value": "angry"
+ },
+ "fell_back_post_condition": {
+  "events": [
+   {
+    "answer": "happy",
+    "confidence": 0.8,
+    "decision_model": "SetDecisionModel",
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_model",
+    "latency_ms": 3,
+    "model_id": "fake-1",
+    "outcome": "fell_back",
+    "post_condition_errors": [
+     "it can't be happy"
+    ],
+    "probabilities": {
+     "angry": 0.1,
+     "happy": 0.9
+    },
+    "provider_name": "fake",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "reason": "post_condition",
+    "session": "<session>",
+    "state": "Classify how the customer feels: It broke."
+   },
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": 3,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": "happy",
+    "decision_model_confidence": 0.8,
+    "decision_point": "classify",
+    "fallback_reason": "post_condition",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "kind": "decision_label",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "session": "<session>",
+    "source": "fallback",
+    "state": "Classify how the customer feels: It broke."
+   }
+  ],
+  "questions": [
+   {
+    "decision_point": "classify",
+    "fingerprint": "a768013d9817be55",
+    "fingerprint_version": 1,
+    "function_name": "classify",
+    "kind": "choice",
+    "options": [
+     "happy",
+     "angry"
+    ],
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "template": "Classify how the customer feels: {review}",
+    "text": "Choose the answer the text above asks for."
+   }
+  ],
+  "rows": [
+   {
+    "audit_rate": 0.0,
+    "cost": {
+     "decision_model_latency_ms": 3,
+     "llm_cache_read_tokens": 0,
+     "llm_cache_write_tokens": 0,
+     "llm_input_tokens": 100,
+     "llm_latency_ms": "<ms>",
+     "llm_output_tokens": 7
+    },
+    "decision_model_answer": "happy",
+    "decision_model_confidence": 0.8,
+    "decision_point": "classify",
+    "fallback_reason": "post_condition",
+    "fingerprint": "a768013d9817be55",
+    "function_name": "classify",
+    "label": "angry",
+    "question": {
+     "choices": [
+      "happy",
+      "angry"
+     ],
+     "question": "Choose the answer the text above asks for.",
+     "uncertainty": false
+    },
+    "recorded_at": "<time>",
+    "session": "<session>",
+    "source": "fallback",
+    "state": "Classify how the customer feels: It broke.",
+    "type": "llm"
+   }
+  ],
+  "value": "angry"
+ }
+}

@@ -1,0 +1,57 @@
+{
+  "function": "triage",
+  "fingerprint": "0845730f124eef31",
+  "version": "v2",
+  "question": "Choose the answer the text above asks for.",
+  "options": [
+    "billing",
+    "technical",
+    "sales"
+  ],
+  "trigger": "growth",
+  "reason": "the labels grew to 120, 2.0x those of the live version's compile",
+  "labels": 120,
+  "rows": {
+    "train": 92,
+    "calibration": 16,
+    "heldout": 12
+  },
+  "continue_from": "/jobs/job1/triage_0845730f124eef31_v1/adapter",
+  "recipe": {
+    "base_model": {
+      "path": "/models/base",
+      "prompt_format": "read_twice",
+      "option_labels": "numbers",
+      "force_bos": false,
+      "max_len": 8192
+    },
+    "compile": {
+      "first_labels": 100,
+      "min_split_labels": 5
+    },
+    "kl_weight": 0.3,
+    "acceptance": {
+      "rule": "accuracy_lower_bound",
+      "target": 0.9,
+      "min_taken": 20,
+      "z": 1.0
+    },
+    "train": {
+      "finetuning_type": "lora",
+      "lora_rank": 16,
+      "lora_alpha": 32,
+      "num_train_epochs": 3,
+      "global_batch_size": 32,
+      "per_device_train_batch_size": 8,
+      "learning_rate": 0.0001,
+      "seed": 0
+    }
+  },
+  "gpus": 2,
+  "devices": "2,3",
+  "files": {
+    "triage_0845730f124eef31_train": 92,
+    "triage_0845730f124eef31_calibration": 16,
+    "triage_0845730f124eef31_heldout": 12
+  }
+}

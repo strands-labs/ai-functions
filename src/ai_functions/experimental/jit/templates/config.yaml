@@ -1,0 +1,116 @@
+# The settings of this JIT folder. Every setting is written out at its default, with what it does
+# above it, and a setting left out gets its default.
+
+# The files of the JIT folder, relative to it. backend may also be outside it, since it names
+# machines, which a project shared in git keeps out (see .gitignore).
+gates: gates.yaml
+decision_points: decision_points.yaml
+recipe: recipe.yaml
+backend: backend.yaml
+
+runner:
+  # How often `jit run` ticks, as seconds or as text such as 30s, 10m, or 6h.
+  interval: 1m
+
+# How a live version answers, for every decision point that doesn't set its own in
+# decision_points.yaml.
+live:
+  # The confidence an answer needs, as a number above 0 and below 1, or model for the threshold that
+  # the version's calibration fitted.
+  threshold: model
+  # The share of confident answers that the LLM also answers, as audits.
+  audit_rate: 0.05
+  # The seed that picks the audits, or null for a fresh pick each time.
+  audit_seed: null
+  # The share of sessions left wholly to the LLM, as a control group.
+  explore_rate: 0.1
+  # The seed that picks the explored sessions, or null for seed 0, since every call of a session
+  # must get the same pick.
+  explore_seed: null
+  # Whether each option of a new version starts in shadow, answering only once its shadow picks
+  # agree with the LLM: true, false, or auto, which starts a gate's options in shadow and a
+  # function's answering where their held-out precision clears the floor. A gate's answers become
+  # part of the conversation, so its later steps read inputs the held-out labels never showed, while
+  # a function's answer seldom changes its next inputs.
+  shadow_start: auto
+  # The sessions after a version goes live over which its share of answered calls is first measured.
+  measure_sessions: 12
+
+# When `jit optimize` runs, and how its proposals are approved.
+optimize:
+  # Whether the runner starts an update of the gates on its own when its trigger is due. Each update is
+  # a paid AutoHelix run of its agent and the labeler, which can cost about max_dollars, so false
+  # leaves updates to `jit optimize` by hand, as for gates written by hand.
+  auto: true
+  trigger:
+    # The runs, evaluation runs left out, that must have ended since the last update.
+    new_runs: 48
+    # The time that must have passed since the last update started.
+    every: 6h
+  # Whether a proposal is applied without a person.
+  auto_approve: false
+  # Whether a reviewer agent checks each new or changed fixed text, which auto_approve needs.
+  review_fixed_text: false
+  # Whether auto_approve may run without the reviewer agent, for a simulated user only.
+  allow_unreviewed_fixed_text: false
+  # The most tries one update makes, each an edited gates file that AutoHelix's checks judge.
+  # Under Claude Code, each try gets max_dollars / max_tries, so raise max_dollars with it.
+  max_tries: 5
+  # About the most dollars one update spends on AutoHelix, its agent's and its checks' calls
+  # together, which AutoHelix checks between tries. Claude Code holds each try to
+  # max_dollars / max_tries.
+  max_dollars: 20
+  # The time after which an update does not start a new try.
+  max_time: 2h
+  # The newest runs an update uses, evaluation runs left out, read and scored together.
+  runs: 100
+  # The fewest such runs an update starts with.
+  min_runs: 30
+  # The share of the runs' sessions that only the score check replays, which the agent never reads,
+  # so that a try is judged on conversations it wasn't fitted to.
+  held_out_share: 0.3
+  # The coding agent AutoHelix runs, claude-code, codex, or opencode, which must be on the PATH as
+  # claude, codex, or opencode, unless AUTOHELIX_CLAUDE_CODE_CMD, AUTOHELIX_CODEX_CMD, or
+  # AUTOHELIX_OPENCODE_CMD names it.
+  agent_cli: claude-code
+  # The model the agent runs on, as its CLI names it. Claude Code runs on Bedrock unless
+  # CLAUDE_CODE_USE_BEDROCK is set to 0, so the default is a Bedrock model id. Codex and OpenCode
+  # need one of their own, such as gpt-5.5, or provider/model for OpenCode.
+  agent_model: us.anthropic.claude-opus-4-8-v1:0
+  # The reviewer agent's own yes or no question, in place of the default question and its rubric,
+  # or null for the default.
+  reviewer_question: null
+  # The coding agent the reviewer runs, claude-code or codex, or null for agent_cli. OpenCode can't
+  # review, since a reviewer runs read-only, so agent_cli opencode with review_fixed_text needs it.
+  reviewer_cli: null
+  # The reviewer agent's model, or null for agent_model, which a reviewer_cli other than agent_cli
+  # needs.
+  reviewer_model: null
+  # The labeler that jit optimize's agent copies into a gate with label: llm when the gates file has
+  # no labeler to copy, as on a first placement, which an update tests with one call before it
+  # starts, or null for none, so that the agent does not write such a gate. Its provider is bedrock,
+  # anthropic, openai, or litellm, its model is named as the provider names it, and its price is in
+  # dollars per million tokens. A folder without access to Bedrock sets one it can reach, or null.
+  labeler:
+    provider: bedrock
+    model: us.anthropic.claude-haiku-4-5-20251001-v1:0
+    price: {input: 1.0, output: 5.0, cache_read: 0.1, cache_write: 1.25}
+  # The runs over which the score counts a gate's savings, its wait for labels and compiles included.
+  horizon_runs: 200
+  # The answer rate of an option with no rate of its own, such as a new gate's, or null for the mean
+  # of the live gates' measured rates, or 0.5 when there are none.
+  assumed_answer_rate: null
+  # The compiles a gate with no history of its own is expected to need before one is accepted.
+  expected_compiles: 2
+  # The share by which a try that changes, removes, or shadows a live gate must beat the current file.
+  live_change_margin: 0.1
+  # The standard errors of the score's paired bootstrap that a try's gain must exceed.
+  min_gain_se: 1
+  # The resamples of that bootstrap.
+  bootstrap_samples: 1000
+  # The runs a live version needs before stats.json calls it judgeable.
+  min_live_runs: 50
+
+# Values that a gate's fixed message or call input may hold even though a recorded run's user
+# messages or tool results hold them too, such as a support line's phone number.
+allowed_fixed_values: []
