@@ -1,0 +1,6 @@
+# tau-bench's clone, which setup and the smoke test read from, and this example's own environment.
+tau2-bench/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
