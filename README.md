@@ -43,6 +43,7 @@ Strands AI Functions is a Python library built around a new abstraction: functio
 - **Natively distributed execution** — Swap the in-process coordinator for a client, and the same code runs across processes and machines.
 - **Memory and optimization** — Backpropagation-style natural-language feedback updates the prompts, facts, and code your workflow relies on, so it continuously improves.
 - **Economics-aware execution** — Declare what a result is worth in dollars, what each candidate model's tokens cost, and the library decides which model to try, whether to switch after a failure, and when to stop.
+- **Learned decision models** — JIT watches the routine decisions your LLM calls make, such as which team a ticket goes to or which tool to call next, trains a small decision model to make them, and lets it answer in the LLM's place once it has shown that it decides as the LLM would.
 
 ## Getting Started
 
@@ -488,6 +489,32 @@ ai-workspace undo                   # revert the last one, with a new commit
 
 `update` runs an *update module* on a scratch copy of the workspace, shows the diff, and commits it only if you say yes. `improve` is built in, and a module of your own is an async function over the sessions' traces, which can be an AI Function. Sharing a fix is a `git push` and a code review. See the [workspace documentation](docs/workspace.md) for a walkthrough with `examples/workspace/release-agent`.
 
+## Learned Decision Models for LLM Calls
+
+Many LLM calls answer a closed question, such as which team a ticket goes to or which tool an agent calls next, and the answer is often one of a few that the LLM gives again and again. The `ai_functions.experimental.jit` module, JIT (just-in-time), records those answers as your program runs, trains a small *decision model* on them, and lets it answer in the LLM's place once it has shown that it decides as the LLM would. Everything the decision model isn't sure about still goes to the LLM. Wrap an AI function whose return type is a closed question with `jit.function`, and each run of your program in `jit.run`:
+
+```python
+from typing import Literal
+
+from ai_functions import ai_function
+from ai_functions.experimental import jit
+
+
+@ai_function
+def route(ticket: str) -> Literal["billing", "technical", "sales"]:
+    """Which team handles this ticket? {ticket}"""
+
+
+route = jit.function(route)  # a decision point, which learns from the LLM's answers
+
+
+async def handle(ticket):
+    with jit.run("my_project/jit", task=ticket.id):  # one run of your program
+        return await route(ticket.text)
+```
+
+*Gates* make an agent's model calls decision points too, each a closed question such as "what does the agent do next?". `jit optimize` has a coding agent place the gates from the recorded runs, and `JITModel`, which wraps the agent's model, lets each gate's decision model answer the agent's calls. A runner beside your program, `python -m ai_functions.experimental.jit run`, trains each decision model, checks it on labels set aside from training, and serves it. Each option starts answering only once its picks agree with the LLM's. See the [JIT documentation](docs/jit.md) for a quick start and every setting, and the [τ-bench example](examples/jit/tau_bench/README.md) for an agent whose steps JIT learns.
+
 ## Security
 
 Code execution is off by default. The `"local"` mode validates generated code with AST checks, restricts imports to the allowlist you pass in, and applies timeouts. But it is not a sandbox: it cannot stop resource exhaustion (an infinite loop, runaway memory allocation) and offers no process-level isolation. For production, run AI Functions inside a container or other isolated environment, which adds the process isolation and resource limits that `"local"` mode cannot provide. For untrusted input, use `"disabled"` mode.
@@ -514,7 +541,7 @@ The examples use `BedrockModel`s by default. Edit [models.py](examples/example_h
 
 For a full walkthrough of AI Functions, stateful threads, teams, distributed operation, custom spawnables, observability, memory, and optimization, see the [tutorial](docs/tutorial.md).
 
-For certified agents and tool calls, and for compiling verified workflows and functions, see [Verified AI Functions](docs/verified.md). For cost-aware model routing and learning, see [Economics](docs/economics.md).
+For certified agents and tool calls, and for compiling verified workflows and functions, see [Verified AI Functions](docs/verified.md). For cost-aware model routing and learning, see [Economics](docs/economics.md). For decision models that learn to answer an LLM's routine calls, see [JIT](docs/jit.md).
 
 ## License
 
